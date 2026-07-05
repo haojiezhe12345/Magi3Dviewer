@@ -115,14 +115,13 @@ export async function createBodyInsideMaterial(options: MaterialCreationOptions,
                 vec4 texInside = texture2D(tInside, vInsideUV);
                 #ifdef HAS_STAR
                     vec4 texStar = texture2D(tStar, vInsideUV);
+                    texInside.rgb += texStar.rgb * uStarBrightness;
                 #endif
 
-                if (vUv1.x > 0.0 && vUv1.y > 0.0) {
-                    diffuseColor.rgb = texInside.rgb; // replace color if UV1 > 0
-                    #ifdef HAS_STAR
-                        diffuseColor.rgb += texStar.rgb * uStarBrightness;
-                    #endif
-                }
+                // replace color if UV1 > 0
+                float uv1xy = step(0.001, vUv1.x) * step(0.001, vUv1.y); // the most bottom-left UV vertex is at (0.030562, 0.00773) so 0.001 is safe
+                diffuseColor.rgb = mix(diffuseColor.rgb, texInside.rgb, uv1xy);
+
                 ${diffuseColorManipulationEndFlag}
                 `
             )
