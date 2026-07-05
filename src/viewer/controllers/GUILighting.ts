@@ -5,7 +5,6 @@ import { deg2pos } from 'magia-exedra-character-three/scene'
 import { gui, guiOptions } from "./GUI";
 import { CameraEnvironmentOptions } from '../camera/environment';
 import { isCameraEnabled } from '../camera';
-import { setBackgroundColor } from './background';
 
 const lightingFolder = gui.addFolder('Lighting').close()
 const guiLightingOptions = {
@@ -14,7 +13,6 @@ const guiLightingOptions = {
     }
 }
 
-export const guiBgColor = lightingFolder.addColor(guiOptions, 'BgColor').onChange(setBackgroundColor)
 export const guiAmbientLightColor = lightingFolder.addColor(guiOptions, 'AmbientLightColor').onChange(value => scene.ambientLight.color = new THREE.Color(value))
 export const guiDirectionalLightColor = lightingFolder.addColor(guiOptions, 'DirectionalLightColor').onChange(value => scene.directionalLight.color = new THREE.Color(value))
 export const guiAmbientLight = lightingFolder.add(guiOptions, 'AmbientLight', 0, 10).onChange(value => scene.ambientLight.intensity = value)

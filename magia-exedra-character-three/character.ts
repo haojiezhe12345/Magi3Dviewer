@@ -234,7 +234,7 @@ export class CharacterMeshController {
         this.mesh.visible = value
 
         if (this.outlineAlwaysVisible && this.defaultVisibility == true) {
-            this.mesh.visible = true
+            this.mesh.visible = true // show mesh but hide materials to keep the child outline mesh visible
         }
 
         this.materials.forEach(x => x.visible = value)

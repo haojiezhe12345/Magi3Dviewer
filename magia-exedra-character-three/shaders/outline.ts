@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 
+export const OutlineVisible = true
 export const OutlineThickness = 0.0035
 export const OutlineColor = '#303030'
 

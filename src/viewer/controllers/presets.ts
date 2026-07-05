@@ -1,5 +1,5 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from "lz-string"
-import { getCharacterMeshVisibility, getCharacterOptions, getCurrentTheme, gui, guiCharacterSelectedFolderName, guiShadowTexAmount, guiShadowTexThreshold, guiShadowTexTransition, setTheme, updateCharacterMeshVisibility, updateCharacterOutline, updateCharacterPosition, type CharacterOptions, type Theme } from "."
+import { getCharacterMeshVisibility, getCharacterOptions, getCurrentTheme, gui, guiShadowTexAmount, guiShadowTexThreshold, guiShadowTexTransition, setTheme, updateCharacterMeshVisibility, updateCharacterOutline, updateCharacterPosition, type CharacterOptions, type Theme } from "."
 import { scene } from "../scene"
 import type { Vector3Like } from "three"
 import { deselectCharacter, displayProgress, hideAllDemoItems } from "../"
@@ -12,7 +12,7 @@ const dialogTextarea = document.getElementById('preset-dialog-textarea') as HTML
 const dialogBtnOk = document.getElementById('preset-dialog-button-ok') as HTMLButtonElement
 
 interface ViewerPreset {
-    version: undefined | 1 | 2
+    version: undefined | 1 | 2 | 3
     characters: Array<{
         id: number
         animation?: string
@@ -33,7 +33,7 @@ interface GuiSaveData {
     folders?: Record<string, GuiSaveData | undefined>
 }
 
-export const PresetVersion: ViewerPreset['version'] & number = 2
+export const PresetVersion = 3
 export const presetPattern = '#preset='
 
 /** @returns `true` if copied to clipboard, otherwise `false` */
@@ -57,8 +57,11 @@ export async function presetExport(): Promise<boolean> {
         gui: gui.save(),
     }
 
-    if ('folders' in preset.gui && preset.gui.folders instanceof Object && guiCharacterSelectedFolderName in preset.gui.folders) {
-        delete preset.gui.folders[guiCharacterSelectedFolderName]
+    const guiModelFolders = preset.gui.folders?.Model?.folders
+    if (guiModelFolders) {
+        delete guiModelFolders['Transform']
+        delete guiModelFolders['Outline (Selected model)']
+        delete guiModelFolders['Meshes']
     }
 
     prettyPrintJSON(preset)
@@ -119,7 +122,12 @@ export async function presetImport(presetUrl?: string | null, ask = false) {
 
     const total = preset.characters.length
     if (ask) {
-        if (!window.confirm(`Import preset with ${total} character(s)?`)) return
+        let askText = ''
+        if (preset.version != undefined && preset.version > PresetVersion) {
+            askText += `The given preset version (${preset.version}) is newer than the highest supported version (${PresetVersion}). Some parameters will be lost.\n\n`
+        }
+        askText += `Import preset with ${total} character${total == 1 ? '' : 's'}?`
+        if (!window.confirm(askText)) return
     }
 
     hideAllDemoItems()
@@ -323,6 +331,23 @@ function migrateGuiPreset(guiPreset: GuiSaveData, version: number): GuiSaveData 
             migrateIfOldExist('ShadowAlphaTest')
 
             migrationLog('migrated `Shader` -> `Shadow` folder moves in version 2')
+        }
+
+        // `Characters (Global)` was moved to `Model` -> `Outline (All models)`
+        const characterGlobalFolder = guiFolders['Characters (Global)']
+        if (characterGlobalFolder != undefined && guiFolders.Model?.folders?.['Outline (All models)'] == undefined) {
+            guiFolders.Model ??= {}
+            guiFolders.Model.folders ??= {}
+            guiFolders.Model.folders['Outline (All models)'] = characterGlobalFolder
+            migrationLog('`Characters (Global)` -> Model.`Outline (All models)`')
+        }
+
+        // Lighting.BgColor -> Color.BgColor
+        if (guiFolders.Lighting?.controllers?.BgColor != undefined && guiFolders.Color?.controllers?.BgColor == undefined) {
+            guiFolders.Color ??= {}
+            guiFolders.Color.controllers ??= {}
+            guiFolders.Color.controllers.BgColor = guiFolders.Lighting.controllers.BgColor
+            migrationLog('Lighting.BgColor -> Color.BgColor')
         }
     })
 

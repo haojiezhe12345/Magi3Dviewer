@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type GUI from 'three/examples/jsm/libs/lil-gui.module.min.js';
-import { OutlineColor, OutlineThickness } from 'magia-exedra-character-three/shaders'
+import { OutlineColor, OutlineThickness, OutlineVisible } from 'magia-exedra-character-three/shaders'
 import MagiaExedraCharacter3D, { CharacterMeshController } from 'magia-exedra-character-three/character';
 import { scene } from '../scene';
 import { gui, guiOptions, isGuiClosed } from './GUI';
@@ -24,21 +24,34 @@ export interface CharacterOutlineOptions {
 
 export type CharacterMeshVisibilityOptions = Record<string, boolean>
 
-export interface CharacterGuiOptions extends CharacterOptions {
-    Reset: () => any
+export const guiCharacterSelected = gui.addFolder('Model').close()
+
+let outlineGlobalFolder: GUI | undefined = undefined
+addOutlineGlobalFolder()
+
+function addOutlineGlobalFolder() {
+    const outlineGlobalFolderClosed = outlineGlobalFolder ? isGuiClosed(outlineGlobalFolder) : false
+
+    outlineGlobalFolder = guiCharacterSelected.addFolder('Outline (All models)')
+    if (outlineGlobalFolderClosed) {
+        outlineGlobalFolder.close()
+    }
+
+    addOutlineFolderItems(outlineGlobalFolder, guiOptions)
 }
 
-export const guiCharacterSelectedFolderName = 'Character (Selected)'
-export const guiCharacterSelected = gui.addFolder(guiCharacterSelectedFolderName).close()
+function addOutlineFolderItems(folder: GUI, options: typeof guiOptions | CharacterOptions, updateTarget?: MagiaExedraCharacter3D) {
+    folder.add(options, 'OutlineVisible').onChange(() => updateCharacterOutline(updateTarget || 'OutlineVisible', options)).initialValue = OutlineVisible
+    folder.add(options, 'OutlineThickness', 0, 0.01).onChange(() => updateCharacterOutline(updateTarget || 'OutlineThickness', options)).initialValue = OutlineThickness
+    folder.addColor(options, 'OutlineColor').onChange(() => updateCharacterOutline(updateTarget || 'OutlineColor', options))._initialValueHexString = OutlineColor
 
-const characterGlobalFolder = gui.addFolder('Characters (Global)').close()
-characterGlobalFolder.add(guiOptions, 'OutlineVisible').onChange(() => updateCharacterOutline('OutlineVisible', guiOptions))
-characterGlobalFolder.add(guiOptions, 'OutlineThickness', 0, 0.01).onChange(() => updateCharacterOutline('OutlineThickness', guiOptions))
-characterGlobalFolder.addColor(guiOptions, 'OutlineColor').onChange(() => updateCharacterOutline('OutlineColor', guiOptions))
-characterGlobalFolder.add(guiOptions, 'OutlineAlwaysVisible').onChange(() => updateCharacterOutline('OutlineAlwaysVisible', guiOptions)).domElement.title = 'Show outline even when mesh is hidden'
+    const guiOutlineAlwaysVisible = folder.add(options, 'OutlineAlwaysVisible').onChange(() => updateCharacterOutline(updateTarget || 'OutlineAlwaysVisible', options))
+    guiOutlineAlwaysVisible.initialValue = CharacterMeshController.OutlineAlwaysVisible
+    guiOutlineAlwaysVisible.domElement.title = 'Show outline even when mesh is hidden'
+}
 
 let currentCharacter: MagiaExedraCharacter3D | undefined = undefined
-let currentCharacterOptions: CharacterGuiOptions | undefined = undefined
+let currentCharacterOptions: CharacterOptions | undefined = undefined
 let outlineFolder: GUI | undefined = undefined
 let meshesFolder: GUI | undefined = undefined
 
@@ -52,57 +65,58 @@ export function updateCharacterController(character: MagiaExedraCharacter3D | nu
     }
 
     // character changed, destroy all old controllers
-    for (let i = 0; i < 2; i++) { // run for N times to clear N folders
-        guiCharacterSelected.controllersRecursive().forEach(x => x.destroy())
-        guiCharacterSelected.children.forEach(x => x.destroy())
-    }
+    clearCharacterController()
 
     if (!character) {
         currentCharacter = undefined
         currentCharacterOptions = undefined
-        return
     }
-    currentCharacter = character
+    else {
+        currentCharacter = character
 
-    let characterOptions: CharacterGuiOptions = {
-        ...getCharacterOptions(character),
-        Meshes: getCharacterMeshVisibility(character),
-        Reset() {
-            guiCharacterSelected.reset()
-        },
-    }
-    currentCharacterOptions = characterOptions
-
-    guiCharacterSelected.add(characterOptions, 'X', -2, 2).onChange(() => updateCharacterPosition(character, characterOptions)).initialValue = 0
-    guiCharacterSelected.add(characterOptions, 'Y', -2, 2).onChange(() => updateCharacterPosition(character, characterOptions)).initialValue = 0
-    guiCharacterSelected.add(characterOptions, 'Z', -2, 2).onChange(() => updateCharacterPosition(character, characterOptions)).initialValue = 0
-    guiCharacterSelected.add(characterOptions, 'RotateX', -180, 180).onChange(() => updateCharacterPosition(character, characterOptions)).initialValue = 0
-    guiCharacterSelected.add(characterOptions, 'RotateY', -180, 180).onChange(() => updateCharacterPosition(character, characterOptions)).initialValue = 0
-    guiCharacterSelected.add(characterOptions, 'RotateZ', -180, 180).onChange(() => updateCharacterPosition(character, characterOptions)).initialValue = 0
-
-    const outlineFolderClosed: boolean = outlineFolder ? isGuiClosed(outlineFolder) : true
-    outlineFolder = guiCharacterSelected.addFolder('Outline')
-    if (outlineFolderClosed) {
-        outlineFolder.close()
-    }
-    outlineFolder.add(characterOptions, 'OutlineVisible').onChange(() => updateCharacterOutline(character, characterOptions)).initialValue = true
-    outlineFolder.add(characterOptions, 'OutlineThickness', 0, 0.01).onChange(() => updateCharacterOutline(character, characterOptions)).initialValue = OutlineThickness
-    outlineFolder.addColor(characterOptions, 'OutlineColor').onChange(() => updateCharacterOutline(character, characterOptions))._initialValueHexString = OutlineColor
-    outlineFolder.add(characterOptions, 'OutlineAlwaysVisible').onChange(() => updateCharacterOutline(character, characterOptions)).initialValue = CharacterMeshController.OutlineAlwaysVisible
-
-    const meshesFolderClosed: boolean = meshesFolder ? isGuiClosed(meshesFolder) : false
-    meshesFolder = guiCharacterSelected.addFolder('Meshes')
-    if (meshesFolderClosed) {
-        meshesFolder.close()
-    }
-    for (const meshName in characterOptions.Meshes) {
-        let controller = character.meshes.find(x => x.name == meshName)
-        if (controller) {
-            meshesFolder.add(characterOptions.Meshes, meshName).onChange(value => controller.visible = value).initialValue = controller.defaultVisibility
+        let characterOptions: CharacterOptions = {
+            ...getCharacterOptions(character),
+            Meshes: getCharacterMeshVisibility(character),
         }
+        currentCharacterOptions = characterOptions
+
+        const transformFolder = guiCharacterSelected.addFolder('Transform')
+        transformFolder.add(characterOptions, 'X', -2, 2).onChange(() => updateCharacterPosition(character, characterOptions)).initialValue = 0
+        transformFolder.add(characterOptions, 'Y', -2, 2).onChange(() => updateCharacterPosition(character, characterOptions)).initialValue = 0
+        transformFolder.add(characterOptions, 'Z', -2, 2).onChange(() => updateCharacterPosition(character, characterOptions)).initialValue = 0
+        transformFolder.add(characterOptions, 'RotateX', -180, 180).onChange(() => updateCharacterPosition(character, characterOptions)).initialValue = 0
+        transformFolder.add(characterOptions, 'RotateY', -180, 180).onChange(() => updateCharacterPosition(character, characterOptions)).initialValue = 0
+        transformFolder.add(characterOptions, 'RotateZ', -180, 180).onChange(() => updateCharacterPosition(character, characterOptions)).initialValue = 0
+
+        const meshesFolderClosed: boolean = meshesFolder ? isGuiClosed(meshesFolder) : false
+        meshesFolder = guiCharacterSelected.addFolder('Meshes')
+        if (meshesFolderClosed) {
+            meshesFolder.close()
+        }
+        for (const meshName in characterOptions.Meshes) {
+            let controller = character.meshes.find(x => x.name == meshName)
+            if (controller) {
+                meshesFolder.add(characterOptions.Meshes, meshName).onChange(value => controller.visible = value).initialValue = controller.defaultVisibility
+            }
+        }
+
+        const outlineFolderClosed: boolean = outlineFolder ? isGuiClosed(outlineFolder) : true
+        outlineFolder = guiCharacterSelected.addFolder('Outline (Selected model)')
+        if (outlineFolderClosed) {
+            outlineFolder.close()
+        }
+        addOutlineFolderItems(outlineFolder, characterOptions, character)
     }
 
-    guiCharacterSelected.add(characterOptions, 'Reset').name('Reset character')
+    addOutlineGlobalFolder()
+    guiCharacterSelected.add({ Reset: () => guiCharacterSelected.reset() }, 'Reset').name('Reset model')
+}
+
+function clearCharacterController() {
+    // the `destroy()` function removes itself from the array
+    // so create a copy of the array first, otherwise only the first item will be removed
+    [...guiCharacterSelected.controllers].forEach(x => x.destroy());
+    [...guiCharacterSelected.folders].forEach(x => x.destroy());
 }
 
 export function getCharacterOptions(character: MagiaExedraCharacter3D): CharacterOptions {
@@ -199,4 +213,4 @@ export function updateCharacterMeshVisibility(character: MagiaExedraCharacter3D,
     }
 }
 
-Object.assign(window, { guiCharacterSelected, getCharacterOutline, updateCharacterController })
+Object.assign(window, { guiCharacterSelected, getCharacterOutline, updateCharacterController, clearCharacterController })

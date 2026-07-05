@@ -31,10 +31,15 @@ console.warn = function (...data: any[]) {
 
 export interface LoadCharacterCallbacks {
     loadProgressCallback: (progress: string) => any
+    /** Fires when the model (excluding textures) finishes loading, together with `.then()` / `await`. */
     modelLoadedCallback: (model: MagiaExedraCharacter3D) => any
+    /** Fires when the whole model (including textures) have finished loading. */
     loadFinishCallback: (model: MagiaExedraCharacter3D) => any
 }
 
+/**
+ * @returns A `Promise` that resolves when the model (excluding textures) finishes loading.
+ */
 export async function loadCharacter(files: Record<string, string>, callbacks?: Partial<LoadCharacterCallbacks>): Promise<MagiaExedraCharacter3D> {
     const loadProgressCallback = callbacks?.loadProgressCallback || (() => undefined)
     const modelLoadedCallback = callbacks?.modelLoadedCallback || (() => undefined)

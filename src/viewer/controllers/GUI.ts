@@ -1,5 +1,5 @@
 import GUI, { type FunctionController } from 'three/addons/libs/lil-gui.module.min.js';
-import { OutlineColor, OutlineThickness } from 'magia-exedra-character-three/shaders'
+import { OutlineColor, OutlineThickness, OutlineVisible } from 'magia-exedra-character-three/shaders'
 import { scene } from '../scene';
 import { MagiaExedraScene3D } from 'magia-exedra-character-three/scene'
 import type { SceneComposerAntiAliasing } from 'magia-exedra-character-three/scene/effects';
@@ -12,7 +12,7 @@ export const threeGuiContainer = document.getElementById('three-gui')!
 export const gui = new GUI({ container: threeGuiContainer }).close()
 
 export const guiOptions = {
-    OutlineVisible: true,
+    OutlineVisible: OutlineVisible,
     OutlineThickness: OutlineThickness,
     OutlineColor: OutlineColor,
     OutlineAlwaysVisible: CharacterMeshController.OutlineAlwaysVisible,
