@@ -4,11 +4,11 @@ import { gui } from './GUI';
 
 export const guiShader = gui.addFolder('Shader').close()
 
-guiShader.add(ShadowTexOptions, 'preMix', 0, 1).name('ShadowTexPreMix').onChange(updateMaterialShadow)
-guiShader.add(ShadowTexOptions, 'test', 0, 1).name('ShadowTexTest').onChange(updateMaterialShadow)
-guiShader.add(ShadowTexOptions, 'threshold', 0, 0.2).name('ShadowTexThreshold').onChange(updateMaterialShadow)
-guiShader.add(ShadowTexOptions, 'transition', 0, 0.01).name('ShadowTexTransition').onChange(updateMaterialShadow)
-guiShader.add(ShadowTexOptions, 'amount', -1, 1).name('ShadowTexAmount').onChange(updateMaterialShadow)
+export const guiShadowTexPreMix = guiShader.add(ShadowTexOptions, 'preMix', 0, 1).name('ShadowTexPreMix').onChange(updateMaterialShadow)
+export const guiShadowTexTest = guiShader.add(ShadowTexOptions, 'test', 0, 1).name('ShadowTexTest').onChange(updateMaterialShadow)
+export const guiShadowTexThreshold = guiShader.add(ShadowTexOptions, 'threshold', 0, 0.2).name('ShadowTexThreshold').onChange(updateMaterialShadow)
+export const guiShadowTexTransition = guiShader.add(ShadowTexOptions, 'transition', 0, 0.01).name('ShadowTexTransition').onChange(updateMaterialShadow)
+export const guiShadowTexAmount = guiShader.add(ShadowTexOptions, 'amount', -1, 1).name('ShadowTexAmount').onChange(updateMaterialShadow)
 
 function updateMaterialShadow() {
     scene.characters

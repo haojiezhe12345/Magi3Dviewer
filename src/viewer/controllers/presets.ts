@@ -1,5 +1,5 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from "lz-string"
-import { getCharacterMeshVisibility, getCharacterOptions, getCurrentTheme, gui, guiCharacterSelectedFolderName, guiColorBrightness, guiColorContrast, guiColorSaturation, guiShader, setTheme, updateCharacterMeshVisibility, updateCharacterOutline, updateCharacterPosition, type CharacterOptions, type Theme } from "."
+import { getCharacterMeshVisibility, getCharacterOptions, getCurrentTheme, gui, guiCharacterSelectedFolderName, guiShadowTexAmount, guiShadowTexThreshold, guiShadowTexTransition, setTheme, updateCharacterMeshVisibility, updateCharacterOutline, updateCharacterPosition, type CharacterOptions, type Theme } from "."
 import { scene } from "../scene"
 import type { Vector3Like } from "three"
 import { deselectCharacter, displayProgress, hideAllDemoItems } from "../"
@@ -12,7 +12,7 @@ const dialogTextarea = document.getElementById('preset-dialog-textarea') as HTML
 const dialogBtnOk = document.getElementById('preset-dialog-button-ok') as HTMLButtonElement
 
 interface ViewerPreset {
-    version?: number
+    version: undefined | 1 | 2
     characters: Array<{
         id: number
         animation?: string
@@ -25,10 +25,15 @@ interface ViewerPreset {
         target: Vector3Like
     }
     theme: Theme
-    gui: ReturnType<typeof gui.save>
+    gui: GuiSaveData
 }
 
-export const PresetVersion = 2
+interface GuiSaveData {
+    controllers?: Record<string, unknown>
+    folders?: Record<string, GuiSaveData | undefined>
+}
+
+export const PresetVersion: ViewerPreset['version'] & number = 2
 export const presetPattern = '#preset='
 
 /** @returns `true` if copied to clipboard, otherwise `false` */
@@ -109,6 +114,7 @@ export async function presetImport(presetUrl?: string | null, ask = false) {
         preset = parsePresetUrl(presetUrl)
     }
 
+    console.log('Parsed user provided preset:')
     prettyPrintJSON(preset)
 
     const total = preset.characters.length
@@ -122,33 +128,7 @@ export async function presetImport(presetUrl?: string | null, ask = false) {
     scene.characters.forEach(x => scene.removeCharacter(x))
 
     // migrate old version presets
-    preset.version ??= 0
-    if (preset.version <= 0) {
-        guiColorBrightness.setValue(1)
-        guiColorContrast.setValue(1)
-        guiColorSaturation.setValue(1)
-
-        guiShader.controllersRecursive().forEach(x => x.reset())
-    }
-    if (preset.version <= 1) {
-        try {
-            const guiPreset = preset.gui as any
-            guiPreset.folders.Camera = {
-                "controllers": {}
-            }
-            if (guiPreset.folders.Misc.controllers.FOV != undefined) {
-                guiPreset.folders.Camera.controllers.FOV = guiPreset.folders.Misc.controllers.FOV
-            }
-            if (guiPreset.folders.Misc.controllers.CameraFullscreen != undefined) {
-                guiPreset.folders.Camera.controllers.CameraFullscreen = guiPreset.folders.Misc.controllers.CameraFullscreen
-            }
-
-            console.log('migrated from preset version <= 1:')
-            prettyPrintJSON(preset)
-        } catch (error) {
-            console.warn('failed to migrate preset version <= 1:', error)
-        }
-    }
+    migratePreset(preset)
 
     gui.load(preset.gui)
     setTheme(preset.theme)
@@ -203,8 +183,18 @@ export function parsePresetUrl(presetUrl: string): ViewerPreset {
         presetQueryParam = presetUrl
     }
 
-    const presetJson = decompressFromEncodedURIComponent(presetQueryParam)
-    const preset: ViewerPreset | null | undefined = JSON.parse(presetJson)
+    let preset: ViewerPreset | null | undefined
+
+    // first try raw uncompressed json
+    try {
+        preset = JSON.parse(presetQueryParam)
+    } catch (error) { }
+
+    // then try decompress
+    if (!preset) {
+        const presetJson = decompressFromEncodedURIComponent(presetQueryParam)
+        preset = JSON.parse(presetJson)
+    }
 
     if (!preset) {
         throw new Error('Preset not valid')
@@ -212,11 +202,138 @@ export function parsePresetUrl(presetUrl: string): ViewerPreset {
     return preset
 }
 
+function migratePreset(preset: ViewerPreset): ViewerPreset {
+    migrateGuiPreset(preset.gui, preset.version ?? 0)
+    return preset
+}
+
+function migrateGuiPreset(guiPreset: GuiSaveData, version: number): GuiSaveData {
+    if (guiPreset.folders == undefined) return guiPreset
+    const guiFolders = guiPreset.folders
+
+    function tryMigrate(maxVersion: number, callback: () => unknown) {
+        if (version <= maxVersion) {
+            try {
+                callback()
+                migrationLog(`migrated from version <= ${maxVersion}:`)
+                prettyPrintJSON(guiPreset)
+            } catch (error) {
+                migrationWarn(`failed to migrate from version <= ${maxVersion}:`, error)
+            }
+        }
+    }
+
+    function migrationLog(...params: unknown[]) {
+        console.log('[Preset Migration | GUI]', ...params)
+    }
+
+    function migrationWarn(...params: unknown[]) {
+        console.warn('[Preset Migration | GUI]', ...params)
+    }
+
+    // added in commit: 'add color filters, improve lighting' (abd6c689fc51a9a563717666e6e08043e4f1edd7)
+    tryMigrate(0, () => {
+        // before this version, there is no color filters
+        guiFolders.Color = {
+            "controllers": {
+                "Brightness": 1,
+                "Contrast": 1,
+                "Saturation": 1
+            }
+        }
+        migrationLog('added color filters with values 1.0')
+
+        const shaderControllers = guiFolders.Shader?.controllers
+        if (shaderControllers) {
+            // in this version:
+            // `ShadowThreshold`, `ShadowTransition` default value changed
+            // `ShadowMinLight` was removed
+            // `ShadowAmount`   was added
+            if (shaderControllers.ShadowMinLight != undefined) {
+                shaderControllers.ShadowThreshold = guiShadowTexThreshold.initialValue
+                shaderControllers.ShadowTransition = guiShadowTexTransition.initialValue
+                shaderControllers.ShadowAmount = guiShadowTexAmount.initialValue
+            }
+            migrationLog('reset `ShadowThreshold`, `ShadowTransition`, `ShadowAmount` to default value')
+        }
+    })
+
+    // added in commit: 'add camera rotation, video resolution' (07c07c236b494f69c9b212c795106aa7572233ea)
+    tryMigrate(1, () => {
+        if (guiFolders.Misc?.controllers) {
+            guiFolders.Camera ??= {}
+            guiFolders.Camera.controllers ??= {}
+
+            if (guiFolders.Misc.controllers.FOV != undefined) {
+                guiFolders.Camera.controllers.FOV = guiFolders.Misc.controllers.FOV
+            }
+            migrationLog('Misc.FOV -> Camera.FOV')
+            if (guiFolders.Misc.controllers.CameraFullscreen != undefined) {
+                guiFolders.Camera.controllers.CameraFullscreen = guiFolders.Misc.controllers.CameraFullscreen
+            }
+            migrationLog('Misc.CameraFullscreen -> Camera.CameraFullscreen')
+        }
+
+        // in commit 'add self shadows' (fa430ca5b743e85b17cec965d2aa148143159e13):
+        // some GUI entries was renamed but version is still 1:
+        // ShadowPreMix     -> ShadowTexPreMix
+        // ShadowThreshold  -> ShadowTexThreshold
+        // ShadowTransition -> ShadowTexTransition
+        // ShadowAmount     -> ShadowTexAmount
+        if (guiFolders.Shader?.controllers) {
+            const shaderControllers = guiFolders.Shader?.controllers
+
+            function migrateIfNotExist(newProp: string, oldProp: string) {
+                if (shaderControllers[newProp] == undefined && shaderControllers[oldProp] != undefined) {
+                    shaderControllers[newProp] = shaderControllers[oldProp]
+                    migrationLog(`'Shader.${oldProp}' -> 'Shader.${newProp}'`)
+                }
+            }
+
+            migrateIfNotExist('ShadowTexPreMix', 'ShadowPreMix')
+            migrateIfNotExist('ShadowTexThreshold', 'ShadowThreshold')
+            migrateIfNotExist('ShadowTexTransition', 'ShadowTransition')
+            migrateIfNotExist('ShadowTexAmount', 'ShadowAmount')
+
+            migrationLog('migrated `Shadow` -> `ShadowTex` renames in version 1')
+        }
+    })
+
+    tryMigrate(2, () => {
+        // in commit 'allow adjust shadow camera' (4fae15843ed89ab13f098ac242376c6c40e28d66):
+        // shadow controls were moved out from 'Shader' folder to 'Shadow' folder, but preset version is still 2
+        if (guiFolders.Shadow == undefined) {
+            function migrateIfOldExist(prop: string) {
+                const shaderControllers = guiFolders.Shader?.controllers
+                if (!shaderControllers) return
+                const oldValue = shaderControllers[prop];
+                if (oldValue != undefined) {
+                    guiFolders.Shadow ??= {}
+                    guiFolders.Shadow.controllers ??= {}
+                    guiFolders.Shadow.controllers[prop] = oldValue
+                    migrationLog(`'Shader.${prop}' -> 'Shadow.${prop}'`)
+                }
+            }
+
+            migrateIfOldExist('ShadowEnabled')
+            migrateIfOldExist('ShadowType')
+            migrateIfOldExist('ShadowResolution')
+            migrateIfOldExist('ShadowBias')
+            migrateIfOldExist('FloorShadowOpacity')
+            migrateIfOldExist('ShadowAlphaTest')
+
+            migrationLog('migrated `Shader` -> `Shadow` folder moves in version 2')
+        }
+    })
+
+    return guiPreset
+}
+
 export function getHrefWithoutHash() {
     return location.origin + location.pathname + location.search
 }
 
-export async function prettyPrintJSON(obj: object | string) {
+export function prettyPrintJSON(obj: object | string) {
     if (typeof obj == 'object') {
         console.log(JSON.stringify(obj, undefined, 2))
     } else {
