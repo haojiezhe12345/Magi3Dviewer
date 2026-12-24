@@ -44,6 +44,16 @@
         "isDefault": true
       },
       {
+        "style3dCharacterMstId": 100105,
+        "type": 1,
+        "name": "鹿目まどか/ワルプルギスの廻天",
+        "resourceName": "chara_100108_battle_unit",
+        "homeMotionResourceName": "chara_10010801_home",
+        "sortOrder": 100105,
+        "isExistVoice": false,
+        "isDefault": true
+      },
+      {
         "style3dCharacterMstId": 100106,
         "type": 1,
         "name": "鹿目まどか/制服",
@@ -101,6 +111,16 @@
         "homeMotionResourceName": "chara_10020701_home",
         "sortOrder": 100206,
         "isExistVoice": true,
+        "isDefault": true
+      },
+      {
+        "style3dCharacterMstId": 100207,
+        "type": 1,
+        "name": "暁美ほむら/ワルプルギスの廻天",
+        "resourceName": "chara_100208_battle_unit",
+        "homeMotionResourceName": "chara_10020801_home",
+        "sortOrder": 100207,
+        "isExistVoice": false,
         "isDefault": true
       },
       {
@@ -164,6 +184,16 @@
         "isDefault": true
       },
       {
+        "style3dCharacterMstId": 100307,
+        "type": 1,
+        "name": "巴マミ/魔法少女2",
+        "resourceName": "chara_100306_battle_unit",
+        "homeMotionResourceName": "chara_10030601_home",
+        "sortOrder": 100307,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
         "style3dCharacterMstId": 100401,
         "type": 1,
         "name": "美樹さやか/魔法少女",
@@ -190,6 +220,26 @@
         "resourceName": "chara_100403_battle_unit",
         "homeMotionResourceName": "chara_10040301_home",
         "sortOrder": 100403,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
+        "style3dCharacterMstId": 100404,
+        "type": 1,
+        "name": "美樹さやか/魔法少女2",
+        "resourceName": "chara_100407_battle_unit",
+        "homeMotionResourceName": "chara_10040701_home",
+        "sortOrder": 100404,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
+        "style3dCharacterMstId": 100405,
+        "type": 1,
+        "name": "美樹さやか/アノマリア",
+        "resourceName": "chara_100406_battle_unit",
+        "homeMotionResourceName": "chara_10040601_home",
+        "sortOrder": 100405,
         "isExistVoice": true,
         "isDefault": true
       },
@@ -234,12 +284,32 @@
         "isDefault": true
       },
       {
+        "style3dCharacterMstId": 100505,
+        "type": 1,
+        "name": "佐倉杏子/ハロウィン",
+        "resourceName": "chara_100506_battle_unit",
+        "homeMotionResourceName": "chara_10050601_home",
+        "sortOrder": 100505,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
         "style3dCharacterMstId": 100601,
         "type": 1,
         "name": "百江なぎさ/魔法少女",
         "resourceName": "chara_100601_battle_unit",
         "homeMotionResourceName": "chara_10060101_home",
         "sortOrder": 100601,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
+        "style3dCharacterMstId": 100602,
+        "type": 1,
+        "name": "百江なぎさ/クリスマス",
+        "resourceName": "chara_100602_battle_unit",
+        "homeMotionResourceName": "chara_10060201_home",
+        "sortOrder": 100602,
         "isExistVoice": true,
         "isDefault": true
       },
@@ -304,12 +374,32 @@
         "isDefault": true
       },
       {
+        "style3dCharacterMstId": 100902,
+        "type": 1,
+        "name": "七海やちよ/水着",
+        "resourceName": "chara_100903_battle_unit",
+        "homeMotionResourceName": "chara_10090301_home",
+        "sortOrder": 100902,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
         "style3dCharacterMstId": 101001,
         "type": 1,
         "name": "由比鶴乃/魔法少女",
         "resourceName": "chara_101001_battle_unit",
         "homeMotionResourceName": "chara_10100101_home",
         "sortOrder": 101001,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
+        "style3dCharacterMstId": 101002,
+        "type": 1,
+        "name": "ウワサの鶴乃/魔法少女",
+        "resourceName": "chara_101002_battle_unit",
+        "homeMotionResourceName": "chara_10100201_home",
+        "sortOrder": 101002,
         "isExistVoice": true,
         "isDefault": true
       },
@@ -330,6 +420,16 @@
         "resourceName": "chara_101201_battle_unit",
         "homeMotionResourceName": "chara_10120101_home",
         "sortOrder": 101201,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
+        "style3dCharacterMstId": 101202,
+        "type": 1,
+        "name": "深月フェリシア/ドッペル",
+        "resourceName": "chara_101202_battle_unit",
+        "homeMotionResourceName": "chara_10120201_home",
+        "sortOrder": 101202,
         "isExistVoice": true,
         "isDefault": true
       },
@@ -364,6 +464,16 @@
         "isDefault": true
       },
       {
+        "style3dCharacterMstId": 101502,
+        "type": 1,
+        "name": "水波レナ/クリスマス",
+        "resourceName": "chara_101502_battle_unit",
+        "homeMotionResourceName": "chara_10150201_home",
+        "sortOrder": 101502,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
         "style3dCharacterMstId": 101601,
         "type": 1,
         "name": "秋野かえで/魔法少女",
@@ -374,12 +484,32 @@
         "isDefault": true
       },
       {
+        "style3dCharacterMstId": 101602,
+        "type": 1,
+        "name": "秋野かえで/クリスマス",
+        "resourceName": "chara_101602_battle_unit",
+        "homeMotionResourceName": "chara_10160201_home",
+        "sortOrder": 101602,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
         "style3dCharacterMstId": 101701,
         "type": 1,
         "name": "御園かりん/魔法少女",
         "resourceName": "chara_101701_battle_unit",
         "homeMotionResourceName": "chara_10170101_home",
         "sortOrder": 101701,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
+        "style3dCharacterMstId": 101702,
+        "type": 1,
+        "name": "御園かりん/ハロウィン2",
+        "resourceName": "chara_101702_battle_unit",
+        "homeMotionResourceName": "chara_10170201_home",
+        "sortOrder": 101702,
         "isExistVoice": true,
         "isDefault": true
       },
@@ -734,12 +864,32 @@
         "isDefault": true
       },
       {
+        "style3dCharacterMstId": 110702,
+        "type": 1,
+        "name": "アシュリー・テイラー/グロかわ",
+        "resourceName": "chara_110702_battle_unit",
+        "homeMotionResourceName": "chara_11070201_home",
+        "sortOrder": 110702,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
         "style3dCharacterMstId": 111401,
         "type": 1,
         "name": "入名クシュ/魔法少女",
         "resourceName": "chara_111401_battle_unit",
         "homeMotionResourceName": "chara_11140101_home",
         "sortOrder": 111401,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
+        "style3dCharacterMstId": 111402,
+        "type": 1,
+        "name": "入名クシュ/魔法少女2",
+        "resourceName": "chara_111402_battle_unit",
+        "homeMotionResourceName": "chara_11140201_home",
+        "sortOrder": 111402,
         "isExistVoice": true,
         "isDefault": true
       },
@@ -894,6 +1044,16 @@
         "isDefault": true
       },
       {
+        "style3dCharacterMstId": 114701,
+        "type": 1,
+        "name": "かずみ/魔法少女",
+        "resourceName": "chara_114701_battle_unit",
+        "homeMotionResourceName": "chara_11470101_home",
+        "sortOrder": 114701,
+        "isExistVoice": false,
+        "isDefault": true
+      },
+      {
         "style3dCharacterMstId": 114801,
         "type": 2,
         "name": "べべ",
@@ -940,6 +1100,36 @@
         "resourceName": "chara_115201_battle_unit",
         "homeMotionResourceName": "chara_11520101_home",
         "sortOrder": 115201,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
+        "style3dCharacterMstId": 115401,
+        "type": 1,
+        "name": "凪星そらな/魔法少女",
+        "resourceName": "chara_115401_battle_unit",
+        "homeMotionResourceName": "chara_11540101_home",
+        "sortOrder": 115401,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
+        "style3dCharacterMstId": 115501,
+        "type": 1,
+        "name": "リリー・キャンディー/魔法少女",
+        "resourceName": "chara_115501_battle_unit",
+        "homeMotionResourceName": "chara_11550101_home",
+        "sortOrder": 115501,
+        "isExistVoice": true,
+        "isDefault": true
+      },
+      {
+        "style3dCharacterMstId": 115701,
+        "type": 1,
+        "name": "アキナ・アビオラ・アジューニカ/魔法少女",
+        "resourceName": "chara_115701_battle_unit",
+        "homeMotionResourceName": "chara_11570101_home",
+        "sortOrder": 115701,
         "isExistVoice": true,
         "isDefault": true
       }
